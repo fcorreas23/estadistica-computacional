@@ -19,7 +19,6 @@ def cargar_dataset(path = None):
     path = buscar_dataset(path) if path is not None else DATASET
     return pd.read_csv(path, encoding='utf-8', low_memory=False)
 
-
 def resumen_dataset(df):
     return pd.Series({
         "Observaciones": df.shape[0],
@@ -30,6 +29,12 @@ def resumen_dataset(df):
         "Variables con al menos un nulo": int(df.isna().any().sum()),
         "Filas duplicadas": int(df.duplicated().sum()),
     }, name="Resumen del dataset")
+
+def valores_nulos_por_columna(df):
+    resumen = df.isnull().sum().to_frame(name="nulos")
+    resumen["porcentaje"] = (resumen["nulos"] / len(df) * 100).round(2)
+    resumen["tipo"] = df.dtypes
+    return resumen.sort_values("nulos", ascending=False)
 
 def clasificar_variables(df, diccionario=DICCIONARIO_VARIABLES, objectivo=VARIABLE_OBJETIVO):
     filas = []
@@ -54,4 +59,4 @@ def clasificar_variables(df, diccionario=DICCIONARIO_VARIABLES, objectivo=VARIAB
         })
 
     return pd.DataFrame(filas)
-       
+
